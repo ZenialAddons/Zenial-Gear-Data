@@ -1,23 +1,23 @@
 {
  "schema": 1,
- "revision": "f0196940d04a5f57",
- "sha256": "f0196940d04a5f57a6be0cacd2e739ce6760b4c97c28365e5355d66fad9cb14e",
- "bytes": 5039170,
+ "revision": "5d94b8bc6aa7743b",
+ "sha256": "5d94b8bc6aa7743ba89fe633b1308135157f95f294ff70595d9e796e556a2422",
+ "bytes": 5039203,
  "game": "1.60.1.71619",
  "counts": {
   "items": 12547,
   "estimated": 718,
-  "withSource": 10125,
-  "withoutSource": 2422,
+  "withSource": 10126,
+  "withoutSource": 2421,
   "q2to5": 11376,
-  "q2to5WithSource": 9296,
-  "q2to5WithoutSource": 2080,
+  "q2to5WithSource": 9297,
+  "q2to5WithoutSource": 2079,
   "npcs": 2544,
   "objects": 102,
   "quests": 1174,
   "sets": 237,
   "hotfixed": 7980,
-  "byHand": 469,
+  "byHand": 454,
   "recipes": 2470,
   "ritems": 1812,
   "materials": 583,
@@ -26,7 +26,7 @@
   "recipesWithMaterials": 2470,
   "recipesWithYellowGrey": 2470,
   "withGerman": 12477,
-  "raidLoot": 411,
+  "raidLoot": 412,
   "itemsWithProcDps": 203
  },
  "sources": [
@@ -46,19 +46,19 @@
    "name": "Questie/QuestieDB (data/Forever)",
    "url": "https://github.com/Questie/QuestieDB",
    "license": "GPL-3.0",
-   "version": "406706f1feb5889460abeae028f288ff953b8122"
+   "version": "b43d842c7adbf9606f2766fe617cb17db5ea7d07"
   },
   {
    "name": "vmangos/core (db_latest, db-sqlite)",
    "url": "https://github.com/vmangos/core/releases/tag/db_latest",
    "license": "GPL-2.0-or-later",
-   "version": "a69907e"
+   "version": "dde6cb9"
   },
   {
    "name": "AllTheThings (dungeons & raids of Forever)",
    "url": "https://github.com/ATTWoWAddon/AllTheThings",
    "license": "MIT",
-   "version": "8dec39b1a390+8dec39b1a390"
+   "version": "e76deef84f7e+e76deef84f7e"
   }
  ]
 }
