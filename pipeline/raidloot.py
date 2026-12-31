@@ -16,19 +16,19 @@ FILES = {2981: "1.0 - hyjal summit.lua", 3052: "1.0 - barrow deeps.lua"}
 
 # DungeonEncounter id -> (NPC id that stands for the boss, other callers that hold its loot).
 # Loot listed under the encounter (`e`) needs no caller; bosses listed as NPC (`n`) or by the chest
-# they leave (`o`) are matched by these.
+# they leave (`o`) are matched by these. Fights with several bosses can have a header with a name instead of an id.
 BOSSES = {
     3337: (249790, ()),
     3338: (250070, ()),
-    3339: (250081, ()),
-    3340: (257638, ()),
+    3339: (250081, (("n", "TIME_LOST_BATTALION"),)),
+    3340: (257638, (("n", "SYLVESTRIS_AND_STORMWRAITH"),)),
     3341: (249787, ()),
     3342: (253861, ()),
     3343: (250074, ()),
     3344: (250076, ()),
     3345: (250075, ()),
     3346: (250077, ()),
-    3347: (250083, ()),
+    3347: (250083, (("n", "COUNCIL_OF_THORNS"),)),
     3348: (250078, ()),
     3349: (250079, ()),
     3483: (259866, ()),
@@ -49,19 +49,20 @@ TIER_SETS = range(2098, 2116)
 ONYXIA = 10184
 ONYXIA_TOKENS = (279031, 279032, 279033)  # the helms; her file is not read
 
-# comments and strings are skipped, a call is noted with its name and first number, brackets give the nesting
+# comments and strings are skipped, a call is noted with its name and first number (or constant), brackets give the nesting
 _TOKEN = re.compile(r"--\[(=*)\[.*?\]\1\]|--[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'"
-                    r"|(?P<call>[A-Za-z_]\w*)\s*\(\s*(?P<id>\d+)?|(?P<open>\()|(?P<close>\))", re.S)
+                    r"|(?P<call>[A-Za-z_]\w*)\s*\(\s*(?P<id>\d+|[A-Z][A-Z0-9_]+\b)?|(?P<open>\()|(?P<close>\))", re.S)
 
 
 def parse(text):
-    """The items of each caller: {(function, id): {item ids}}. An item counts for the call directly around it,
+    """The items of each caller: {(function, id or constant): {item ids}}. An item counts for the call directly around it,
     so quest rewards and the contents of other items are not taken for boss loot."""
     out, stack = {}, []
     for m in _TOKEN.finditer(text):
         if m.group("call"):
-            call = (m.group("call"), int(m.group("id") or 0))
-            if call[0] == "i" and call[1] and stack:
+            first = m.group("id") or "0"
+            call = (m.group("call"), int(first) if first.isdigit() else first)
+            if call[0] == "i" and call[1] and first.isdigit() and stack:
                 out.setdefault(stack[-1], set()).add(call[1])
             stack.append(call)
         elif m.group("open"):

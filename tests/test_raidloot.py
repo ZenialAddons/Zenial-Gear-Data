@@ -35,7 +35,7 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(found[("e", 3337)], {278209, 18202})
         self.assertEqual(found[("q", 99602)], {294110})
         self.assertEqual(found[("i", 18202)], {2})
-        self.assertEqual(found[("n", 0)], {279513})
+        self.assertEqual(found[("n", "ZONE_DROPS")], {279513})
 
 
 class LoadTest(unittest.TestCase):
@@ -52,6 +52,11 @@ class LoadTest(unittest.TestCase):
                                                        (3490, 3052, "Sonya Darkhallow"), (3491, 3052, "Chillhowl")), [])
         self.assertEqual(drops, {1: {259905}, 2: {259905}, 3: {259912, 259867}})
         self.assertNotIn("de", npcs[259912])
+
+    def test_a_fight_with_a_named_header(self):
+        text = "local TIME_LOST_BATTALION = createHeader({ npcfill = true }); n(TIME_LOST_BATTALION, { crs = { 5 }, groups = { i(1), i(2) } })"
+        drops, _ = raidloot.load({2981: text}, rows((3339, 2981, "Time-Lost Battalion")), [])
+        self.assertEqual(drops, {1: {250081}, 2: {250081}})
 
     def test_a_boss_without_loot_is_an_error(self):
         with self.assertRaises(FetchError):
