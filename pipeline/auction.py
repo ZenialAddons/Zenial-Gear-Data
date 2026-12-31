@@ -9,9 +9,26 @@ import os
 from . import items as itemlib
 
 SCHEMA = 1
-COLUMNS = ["en", "de", "icon", "quality", "class", "subclass", "slot", "level", "sell"]
+COLUMNS = ["en", "de", "icon", "quality", "class", "subclass", "slot", "level", "sell",
+           "slots", "bind", "fx"]
 BIND_ON_PICKUP = 1
 QUEST_BOUND = 4
+CLASS_WEAPON = 2
+CLASS_ARMOR = 4
+
+
+def effects(tables, iid):
+    """[[trigger, English, German or None], ...] with the trigger names of gear.json ("use", "equip", "proc")."""
+    out, seen = [], set()
+    for e in tables.item_effects.get(iid, []):
+        trigger, spell = itemlib._i(e["TriggerType"]), itemlib._i(e["SpellID"])
+        if trigger not in itemlib.TRIGGER_NAME or spell in seen:
+            continue
+        seen.add(spell)
+        text = itemlib._fx_text(tables, spell, as_game=True)
+        if text:
+            out.append([itemlib.TRIGGER_NAME[trigger], text[0], text[1] or None])
+    return out
 
 
 def german_names(*sections):
@@ -23,7 +40,7 @@ def german_names(*sections):
 def auction_items(tables, german=None, prices=None):
     """item id -> row in COLUMNS order. Every item with a name in ItemSparse (hotfixes included) that is not
     bind on pickup or quest bound and not a test/placeholder item. Items without an Item row get class and
-    subclass 0. `german` (see german_names) fills a missing German name if the English one is the same.
+    subclass 0. Weapons and armor have no effects here, gear.json holds them. `german` (see german_names) fills a missing German name if the English one is the same.
     `prices` (prices.VendorPrices) gives the vendor price; without it the stored one is used."""
     german = german or {}
     out = {}
@@ -37,16 +54,20 @@ def auction_items(tables, german=None, prices=None):
         de = ((tables.sparse_de.get(iid) or {}).get("Display_lang") or "").strip()
         if not de and german.get(iid, ("",))[0] == name:
             de = german[iid][1].strip()
+        cls = itemlib._i(it.get("ClassID"))
         out[iid] = [
             name,
             de if de and de != name else None,
             itemlib.icon_of(tables, iid) or 0,
             itemlib._i(sp["OverallQualityID"]),
-            itemlib._i(it.get("ClassID")),
+            cls,
             itemlib._i(it.get("SubclassID")),
             itemlib._i(sp["InventoryType"]),
             itemlib._i(sp["RequiredLevel"]),
             prices.sell(sp, it) if prices else itemlib._i(sp["SellPrice"]),
+            itemlib._i(sp.get("ContainerSlots")),
+            itemlib._i(sp["Bonding"]),
+            None if cls in (CLASS_WEAPON, CLASS_ARMOR) else effects(tables, iid) or None,
         ]
     return out
 

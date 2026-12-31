@@ -242,8 +242,9 @@ class _Fail(Exception):
 _VAR = re.compile(r"\$(?:([/*])(\d+(?:\.\d+)?);)?(\d+)?([A-Za-z])(\d?)")
 
 
-def render_spell_text(tables, spell_id, lang):
-    """Resolve a spell description to plain text, or None when it needs data we do not have."""
+def render_spell_text(tables, spell_id, lang, as_game=False):
+    """Resolve a spell description to plain text, or None when it needs data we do not have. With `as_game` values
+    that vary and long times are written like in the game ("1313 to 2188", "2 hours"), otherwise as mean and in seconds."""
     src = tables.spell_en if lang == "enUS" else tables.spell_de
     text = src.get(spell_id)
     if not text:
@@ -308,7 +309,17 @@ def render_spell_text(tables, spell_id, lang):
         elif op == "*":
             v = v * float(opval)
         state["last"] = v
+        if as_game and letter in "sS":
+            effect = tables.spell_effects[target][(int(idx) if idx else 1) - 1]
+            half = v * _f(effect.get("Variance")) / 2  # the table holds the mean and the whole width of the range
+            low, high = _round_half_up(v - half), _round_half_up(v + half)
+            if low != high and half > 0:
+                return "%d %s %d" % (low, "to" if lang == "enUS" else "bis", high)
         if letter in "dD":
+            if as_game and v >= 60 and v % 60 == 0:
+                if v % 3600 == 0:
+                    return "%d %s" % (v / 3600, "Std." if lang != "enUS" else "hour" if v == 3600 else "hours")
+                return "%d %s" % (v / 60, "min" if lang == "enUS" else "Min.")
             return "%s %s" % (_num(v), unit_sec)
         return _num(v)
 
@@ -571,11 +582,11 @@ def _effect_stats(tables, spell_id):
     return st, skill
 
 
-def _fx_text(tables, spell_id):
-    en = render_spell_text(tables, spell_id, "enUS")
+def _fx_text(tables, spell_id, as_game=False):
+    en = render_spell_text(tables, spell_id, "enUS", as_game)
     if not en:
         return None
-    de = render_spell_text(tables, spell_id, "deDE")
+    de = render_spell_text(tables, spell_id, "deDE", as_game)
     return en, de
 
 
