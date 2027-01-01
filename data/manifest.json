@@ -46,13 +46,13 @@
    "name": "Questie/QuestieDB (data/Forever)",
    "url": "https://github.com/Questie/QuestieDB",
    "license": "GPL-3.0",
-   "version": "b43d842c7adbf9606f2766fe617cb17db5ea7d07"
+   "version": "a11ac4ee1acacbcb44357a1ec40f2358e63b1e68"
   },
   {
    "name": "vmangos/core (db_latest, db-sqlite)",
    "url": "https://github.com/vmangos/core/releases/tag/db_latest",
    "license": "GPL-2.0-or-later",
-   "version": "dde6cb9"
+   "version": "1dfbc6b"
   },
   {
    "name": "AllTheThings (dungeons & raids of Forever)",
